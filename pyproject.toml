@@ -5,28 +5,30 @@ description = ""
 requires-python = "==3.13.*"
 classifiers = [ "Programming Language :: Python :: 3 :: Only", "Programming Language :: Python :: 3.13" ]
 dependencies = [
-    "air-drf-relation>=0.6.1",
+    "air-drf-relation>=1.0.3",
     "celery>=5.5.3",
-    "django>=5.2.2",
-    "django-cors-headers>=4.7.0",
+    "django>=5.2.7",
+    "django-cors-headers>=4.9.0",
     "django-environ>=0.12.0",
     "django-extensions>=4.1",
-    "django-filter>=25.1",
-    "djangorestframework>=3.16.0",
+    "django-filter>=25.2",
+    "djangorestframework>=3.16.1",
     "djangorestframework-simplejwt==5.4.0", # ERROR v5.5.0 type object 'OutstandingToken' has no attribute 'objects' on refresh token
     "gunicorn>=23.0.0",
     "loguru>=0.7.3",
-    "psycopg[binary]>=3.2.9",
-    "redis>=6.2.0",
-    "requests>=2.32.3",
-    "sentry-sdk>=2.29.1",
+    "psycopg[binary]>=3.2.10",
+    "redis>=6.4.0",
+    "requests>=2.32.5",
+    "sentry-sdk>=2.41.0",
 ]
 
 [dependency-groups]
 dev = [
-    "coverage>=7.8.2",
-    "pre-commit>=4.2.0",
-    "ruff>=0.11.13",
+    "coverage>=7.10.7",
+    "django-stubs>=5.2.7",
+    "djangorestframework-stubs>=3.16.4",
+    "pre-commit>=4.3.0",
+    "ruff>=0.14.0",
 ]
 
 [tool.ruff]
@@ -63,6 +65,9 @@ exclude_lines = [
     "raise AssertionError",
     "raise NotImplementedError",
 ]
+
+[tool.pyright]
+typeCheckingMode = "basic"
 
 [tool.pyupgrade]
 py313-plus = true

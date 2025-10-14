@@ -48,6 +48,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.middleware.locale.LocaleMiddleware',
+    'core.middlewares.request_middleware.RequestMiddleware',
 ]
 
 TEMPLATES = [
@@ -130,7 +131,7 @@ AUTH_USER_MODEL = 'user.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 APPEND_SLASH = False
 
-CACHE_LOCATION_URL = env.str('CACHE_LOCATION_URL', None)
+CACHE_LOCATION_URL = env.str('CACHE_LOCATION_URL', default=None)
 backends = 'django.core.cache.backends'
 CACHES = {
     'default': {
