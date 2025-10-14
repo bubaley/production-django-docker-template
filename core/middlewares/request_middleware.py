@@ -1,9 +1,10 @@
-import json
 import uuid
 from datetime import datetime
 
 from django.core.handlers.wsgi import WSGIRequest
 from django.http import JsonResponse
+from django.http.response import HttpResponse
+from rest_framework.request import Request
 from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken
 
 from core.utils.logger import Logg, request_context_var
@@ -12,7 +13,7 @@ from core.utils.logger import Logg, request_context_var
 class RequestMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
-        self._request = None
+        self._drf_request: Request | None = None
 
     def __call__(self, request: WSGIRequest):
         start_time = datetime.now()
@@ -27,23 +28,15 @@ class RequestMiddleware:
         level = 'INFO'
         if response.status_code in [400, 500]:
             level = 'WARNING' if response.status_code < 500 else 'ERROR'
-            if request.GET:
-                request_data['query'] = request.GET
-            if request.body:
-                request_data['body'] = self._process_request_body(request)
+            if self._drf_request:
+                request_data['query'] = self._drf_request.query_params
+                request_data['data'] = self._drf_request.data
             request_data['response'] = getattr(response, 'data', None)
         Logg.log(level=level, e='request', **request_data)
         request_context_var.set(None)
         return response
 
-    def _process_request_body(self, request: WSGIRequest):
-        body = request.body
-        try:
-            return json.loads(body.decode('utf-8'))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            return str(body.decode('utf-8'))
-
-    def _get_response(self, request):
+    def _get_response(self, request) -> HttpResponse:
         from rest_framework.views import APIView
 
         _request = APIView().initialize_request(request)
@@ -58,5 +51,8 @@ class RequestMiddleware:
         request.META['HTTP_X_REQUEST_ID'] = request_id
         request_context_var.set({'user_id': _request.user.pk, 'request_id': request_id})
         response = self.get_response(request)
+        renderer_context = getattr(response, 'renderer_context', None)
+        if isinstance(renderer_context, dict) and 'request' in renderer_context:
+            self._drf_request = renderer_context['request']
         response['X-Request-ID'] = request_id
         return response
