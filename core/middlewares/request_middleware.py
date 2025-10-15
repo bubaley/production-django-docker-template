@@ -14,11 +14,16 @@ class RequestMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
         self._drf_request: Request | None = None
+        self._ignored_paths = [
+            '/api/v1/ready',
+        ]
 
     def __call__(self, request: WSGIRequest):
         start_time = datetime.now()
         request_data = {'url': request.path, 'method': request.method}
         response = self._get_response(request)
+        if request.path in self._ignored_paths:
+            return response
         request_data.update(
             {
                 'status_code': response.status_code,
